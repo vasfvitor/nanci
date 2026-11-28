@@ -12,7 +12,7 @@ import (
 
 // TestCompanyUpdate_SyncStartDate walks the fix for a start date set too
 // late: the update is refused while the NFS-e has a cursor and goes through
-// after `nanci reset --confirmar`. Every update passes the date, since flag
+// after `nanci nfse reset --confirmar`. Every update passes the date, since flag
 // values stick to a command tree.
 func TestCompanyUpdate_SyncStartDate(t *testing.T) {
 	env := newNFeTestRoot(t)
@@ -39,14 +39,14 @@ func TestCompanyUpdate_SyncStartDate(t *testing.T) {
 
 	seedNFSeCursors(t, env)
 	err := env.run("company", "update", "-c", nfeTestCNPJ, "--sync-start-date", "2023-01-01")
-	if !errors.Is(err, company.ErrSyncStartPolicyLocked) || !strings.Contains(err.Error(), "nanci reset -c "+nfeTestCNPJ+" --confirmar") {
+	if !errors.Is(err, company.ErrSyncStartPolicyLocked) || !strings.Contains(err.Error(), "nanci nfse reset -c "+nfeTestCNPJ+" --confirmar") {
 		t.Fatalf("update with an NFS-e cursor = %v, want ErrSyncStartPolicyLocked with the reset hint", err)
 	}
 	if got := startDate(); got != "2024-01-01" {
 		t.Errorf("start date after the refusal = %s, want 2024-01-01", got)
 	}
 
-	if err := env.run("reset", "-c", nfeTestCNPJ, "--confirmar"); err != nil {
+	if err := env.run("nfse", "reset", "-c", nfeTestCNPJ, "--confirmar"); err != nil {
 		t.Fatalf("reset: %v", err)
 	}
 	if err := env.run("company", "update", "-c", nfeTestCNPJ, "--sync-start-date", "2023-01-01"); err != nil {
@@ -82,7 +82,7 @@ func TestCompanyList_JSONStartPolicyLock(t *testing.T) {
 	if got := locked(); got != true {
 		t.Errorf("with an NFS-e cursor SyncStartPolicyLocked = %v, want true", got)
 	}
-	if err := env.run("reset", "-c", nfeTestCNPJ, "--confirmar"); err != nil {
+	if err := env.run("nfse", "reset", "-c", nfeTestCNPJ, "--confirmar"); err != nil {
 		t.Fatalf("reset: %v", err)
 	}
 	if got := locked(); got != false {

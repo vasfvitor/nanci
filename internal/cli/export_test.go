@@ -73,7 +73,7 @@ func TestExportXLSX_RepeatedChave(t *testing.T) {
 	env.seedNFSeFixture("com-numero-descricao")
 	out := filepath.Join(t.TempDir(), "notas.xlsx")
 
-	if err := env.run("export", "xlsx", "-c", nfeTestCNPJ, "--chave", nfseChavePrestada, "--chave", nfseChaveTomada, "-o", out); err != nil {
+	if err := env.run("nfse", "export", "xlsx", "-c", nfeTestCNPJ, "--chave", nfseChavePrestada, "--chave", nfseChaveTomada, "-o", out); err != nil {
 		t.Fatalf("export xlsx: %v", err)
 	}
 	if !strings.Contains(env.out.String(), "Documentos exportados: 2") {
@@ -143,7 +143,7 @@ func TestExportXML_WritesStoredXML(t *testing.T) {
 	want := env.seedNFSeFixture("simple-prestada")
 	out := filepath.Join(t.TempDir(), "nota.xml")
 
-	if err := env.run("export", "xml", "-c", nfeTestCNPJ, "--chave", nfseChavePrestada, "-o", out); err != nil {
+	if err := env.run("nfse", "export", "xml", "-c", nfeTestCNPJ, "--chave", nfseChavePrestada, "-o", out); err != nil {
 		t.Fatalf("export xml: %v", err)
 	}
 	if got := env.out.String(); got != "XML exportado com sucesso: "+out+"\n" {
@@ -164,14 +164,14 @@ func TestExportCSV_IncrementalTwice(t *testing.T) {
 	env.seedNFSeFixture("simple-tomada")
 	out := filepath.Join(t.TempDir(), "notas.csv")
 
-	if err := env.run("export", "csv", "-c", nfeTestCNPJ, "--incremental", "-o", out); err != nil {
+	if err := env.run("nfse", "export", "csv", "-c", nfeTestCNPJ, "--incremental", "-o", out); err != nil {
 		t.Fatalf("first export: %v", err)
 	}
 	if !strings.Contains(env.out.String(), "Documentos exportados: 2") {
 		t.Errorf("first output = %q, want 2 documents", env.out.String())
 	}
 
-	if err := env.run("export", "csv", "-c", nfeTestCNPJ, "--incremental", "-o", out); err != nil {
+	if err := env.run("nfse", "export", "csv", "-c", nfeTestCNPJ, "--incremental", "-o", out); err != nil {
 		t.Fatalf("second export: %v", err)
 	}
 	if !strings.Contains(env.out.String(), "Nenhum documento pendente para exportação incremental.") {
@@ -195,7 +195,7 @@ func TestExport_JSON(t *testing.T) {
 	env.seedNFSeFixture("simple-tomada")
 	csvPath := filepath.Join(t.TempDir(), "notas.csv")
 
-	if err := env.run("export", "csv", "-c", nfeTestCNPJ, "-o", csvPath, "--json"); err != nil {
+	if err := env.run("nfse", "export", "csv", "-c", nfeTestCNPJ, "-o", csvPath, "--json"); err != nil {
 		t.Fatalf("export csv --json: %v", err)
 	}
 	var bulk map[string]any
@@ -205,7 +205,7 @@ func TestExport_JSON(t *testing.T) {
 	}
 
 	xmlPath := filepath.Join(t.TempDir(), "nota.xml")
-	if err := env.run("export", "xml", "-c", nfeTestCNPJ, "--chave", nfseChavePrestada, "-o", xmlPath, "--json"); err != nil {
+	if err := env.run("nfse", "export", "xml", "-c", nfeTestCNPJ, "--chave", nfseChavePrestada, "-o", xmlPath, "--json"); err != nil {
 		t.Fatalf("export xml --json: %v", err)
 	}
 	var single map[string]any

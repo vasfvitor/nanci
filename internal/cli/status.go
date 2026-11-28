@@ -30,7 +30,7 @@ func newStatusCommand(env CommandEnv) *cobra.Command {
 			}
 
 			out := cmd.OutOrStdout()
-			_, _ = fmt.Fprintf(out, "Status para: %s (%s)\n", result.CompanyName, cnpj.Format(result.CNPJ))
+			_, _ = fmt.Fprintf(out, "Status NFS-e para: %s (%s)\n", result.CompanyName, cnpj.Format(result.CNPJ))
 			_, _ = fmt.Fprintf(out, "Ambiente: %s\n", result.Environment)
 			_, _ = fmt.Fprintf(out, "CNPJ consultado: %s\n", cnpj.Format(result.ConsultationCNPJ))
 			_, _ = fmt.Fprintf(out, "Último NSU consultado: %d\n", result.LastProcessedNSU)

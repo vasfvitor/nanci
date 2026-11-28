@@ -51,14 +51,14 @@ func TestList_NaoVistos(t *testing.T) {
 		t.Fatalf("MarkViewed = %d, %v; want 1", marked, err)
 	}
 
-	if err := env.run("list", "-c", nfeTestCNPJ); err != nil {
+	if err := env.run("nfse", "list", "-c", nfeTestCNPJ); err != nil {
 		t.Fatalf("list: %v", err)
 	}
 	if got := env.out.String(); !strings.Contains(got, chaveVista) || !strings.Contains(got, chaveNova) || !strings.Contains(got, "Total de 2 documento(s) listado(s).") {
 		t.Errorf("list without --nao-vistos:\n%s", got)
 	}
 
-	if err := env.run("list", "-c", nfeTestCNPJ, "--nao-vistos"); err != nil {
+	if err := env.run("nfse", "list", "-c", nfeTestCNPJ, "--nao-vistos"); err != nil {
 		t.Fatalf("list --nao-vistos: %v", err)
 	}
 	if got := env.out.String(); strings.Contains(got, chaveVista) || !strings.Contains(got, chaveNova) || !strings.Contains(got, "Total de 1 documento(s) listado(s).") {
@@ -74,7 +74,7 @@ func TestList_JSON(t *testing.T) {
 	}
 	env.seedNFSe("doc-1", chave)
 
-	if err := env.run("list", "-c", nfeTestCNPJ, "--json"); err != nil {
+	if err := env.run("nfse", "list", "-c", nfeTestCNPJ, "--json"); err != nil {
 		t.Fatalf("list --json: %v", err)
 	}
 	var rows []map[string]any
@@ -96,7 +96,7 @@ func TestList_JSON(t *testing.T) {
 	assertNoJSONKeys(t, rows, "ID")
 
 	env = newNFeTestRoot(t) // flag values stick to a command tree
-	if err := env.run("list", "-c", nfeTestCNPJ, "--json"); err != nil {
+	if err := env.run("nfse", "list", "-c", nfeTestCNPJ, "--json"); err != nil {
 		t.Fatalf("empty list --json: %v", err)
 	}
 	if got := env.out.String(); got != "[]\n" {
@@ -106,7 +106,7 @@ func TestList_JSON(t *testing.T) {
 
 func TestStatus_JSON(t *testing.T) {
 	env := newNFeTestRoot(t)
-	if err := env.run("status", "-c", nfeTestCNPJ, "--json"); err != nil {
+	if err := env.run("nfse", "status", "-c", nfeTestCNPJ, "--json"); err != nil {
 		t.Fatalf("status --json: %v", err)
 	}
 	var status map[string]any
@@ -120,7 +120,7 @@ func TestStatus_JSON(t *testing.T) {
 // be queried again, as `nfe status` and `cte status` do.
 func TestStatus_ShowsTheNFSeBlock(t *testing.T) {
 	env := newNFeTestRoot(t)
-	if err := env.run("status", "-c", nfeTestCNPJ, "--json"); err != nil {
+	if err := env.run("nfse", "status", "-c", nfeTestCNPJ, "--json"); err != nil {
 		t.Fatalf("status --json: %v", err)
 	}
 	var status map[string]any
@@ -136,14 +136,14 @@ func TestStatus_ShowsTheNFSeBlock(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := env.run("status", "-c", nfeTestCNPJ); err != nil {
+	if err := env.run("nfse", "status", "-c", nfeTestCNPJ); err != nil {
 		t.Fatalf("status: %v", err)
 	}
 	if want := "Próxima consulta permitida após: " + formatDateTime(until); !strings.Contains(env.out.String(), want) {
 		t.Errorf("status lacks %q:\n%s", want, env.out.String())
 	}
 
-	if err := env.run("status", "-c", nfeTestCNPJ, "--json"); err != nil {
+	if err := env.run("nfse", "status", "-c", nfeTestCNPJ, "--json"); err != nil {
 		t.Fatalf("status --json: %v", err)
 	}
 	status = nil // a fresh map: json.Unmarshal merges into an existing one
@@ -156,7 +156,7 @@ func TestStatus_ShowsTheNFSeBlock(t *testing.T) {
 func TestPull_JSONFailurePrintsNothing(t *testing.T) {
 	// The refusing provider fails the NFS-e pull at the certificate.
 	env := newNFeTestRoot(t)
-	if err := env.run("pull", "-c", nfeTestCNPJ, "--json"); err == nil {
+	if err := env.run("nfse", "pull", "-c", nfeTestCNPJ, "--json"); err == nil {
 		t.Fatal("pull without a certificate password succeeded")
 	}
 	if got := env.out.String(); got != "" {

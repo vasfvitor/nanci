@@ -246,8 +246,8 @@ func TestCompany_InvalidFlagsFailBeforeAppFactory(t *testing.T) {
 func TestList_MissingRequiredFlag(t *testing.T) {
 	root, _, errOut := newInMemTestRoot(t)
 
-	// list requires --cnpj; omit it.
-	root.SetArgs([]string{"list"})
+	// nfse list requires --cnpj; omit it.
+	root.SetArgs([]string{"nfse", "list"})
 	root.SetErr(errOut)
 
 	err := root.ExecuteContext(context.Background())

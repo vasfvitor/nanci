@@ -37,7 +37,7 @@ func TestReset_DryRunThenConfirm(t *testing.T) {
 	env := newNFeTestRoot(t)
 	seedNFSeCursors(t, env)
 
-	if err := env.run("reset", "-c", nfeTestCNPJ); err != nil {
+	if err := env.run("nfse", "reset", "-c", nfeTestCNPJ); err != nil {
 		t.Fatalf("reset dry-run: %v", err)
 	}
 	got := env.out.String()
@@ -53,7 +53,7 @@ func TestReset_DryRunThenConfirm(t *testing.T) {
 		t.Errorf("password requests = %d, want 0", env.passwords.requests)
 	}
 
-	if err := env.run("reset", "-c", nfeTestCNPJ, "--confirmar"); err != nil {
+	if err := env.run("nfse", "reset", "-c", nfeTestCNPJ, "--confirmar"); err != nil {
 		t.Fatalf("reset: %v", err)
 	}
 	if got := env.out.String(); !strings.Contains(got, "NFS-e redefinida para: Empresa Mock") || !strings.Contains(got, "nanci company update") {
@@ -74,7 +74,7 @@ func TestReset_JSON(t *testing.T) {
 	env := newNFeTestRoot(t)
 	seedNFSeCursors(t, env)
 
-	if err := env.run("reset", "-c", nfeTestCNPJ, "--json"); err != nil {
+	if err := env.run("nfse", "reset", "-c", nfeTestCNPJ, "--json"); err != nil {
 		t.Fatalf("reset --json: %v", err)
 	}
 	var preview map[string]any
@@ -84,7 +84,7 @@ func TestReset_JSON(t *testing.T) {
 	}
 	assertNoJSONKeys(t, preview, internalJSONKeys...)
 
-	if err := env.run("reset", "-c", nfeTestCNPJ, "--confirmar", "--json"); err != nil {
+	if err := env.run("nfse", "reset", "-c", nfeTestCNPJ, "--confirmar", "--json"); err != nil {
 		t.Fatalf("reset --confirmar --json: %v", err)
 	}
 	var result map[string]any

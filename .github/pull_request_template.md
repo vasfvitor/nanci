@@ -13,7 +13,7 @@
 
 ## Como testei?
 
-<!-- Descreva o teste feito. Ex: rodei `make check`, abri o app no Windows, executei `nanci pull`, etc. -->
+<!-- Descreva o teste feito. Ex: rodei `make check`, abri o app no Windows, executei `nanci nfse pull`, etc. -->
 
 ## Checklist
 

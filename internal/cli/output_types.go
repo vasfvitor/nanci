@@ -484,7 +484,7 @@ type companyOutput struct {
 	SyncStartPolicy string
 	SyncStartDate   *time.Time
 	// SyncStartPolicyLocked is true while the NFS-e has a sync cursor: the
-	// start policy and date only change after `nanci reset --confirmar`.
+	// start policy and date only change after `nanci nfse reset --confirmar`.
 	SyncStartPolicyLocked bool
 	LastSyncAt            *time.Time
 }
@@ -926,7 +926,7 @@ func newNFeManifestacaoPlanOutput(p app.NFeManifestacaoPlan) nfeManifestacaoPlan
 
 // nfeResetOutput is `nfe reset`: what was removed with --confirmar
 // (Confirmed true), or what would be removed without it.
-// nfseResetOutput is the plan or the result of `nanci reset`. LastProcessedNSU
+// nfseResetOutput is the plan or the result of `nanci nfse reset`. LastProcessedNSU
 // is the cursor as it stood before the reset; no document is removed.
 type nfseResetOutput struct {
 	CompanyName      string

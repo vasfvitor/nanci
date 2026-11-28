@@ -26,11 +26,11 @@ As opções de cada comando estão no `--help`, por exemplo `nanci nfe list --he
 ```powershell
 nanci company add --cnpj 12345678000199 --name "Minha Empresa" --cert C:\certs\empresa.pfx --uf SP
 
-nanci pull --cnpj 12345678000199        # NFS-e
+nanci nfse pull --cnpj 12345678000199   # NFS-e
 nanci nfe pull --cnpj 12345678000199    # NF-e
 nanci cte pull --cnpj 12345678000199    # CT-e
 
-nanci export xlsx --cnpj 12345678000199 --competencia 2026-09 --out setembro.xlsx
+nanci nfse export xlsx --cnpj 12345678000199 --competencia 2026-09 --out setembro.xlsx
 ```
 
 A senha do certificado é pedida no terminal na primeira vez e depois fica guardada no Windows. Para desistir no pedido da senha, use Ctrl+C. Em rotinas sem terminal, defina `NANCI_CERT_PASSWORD`.
@@ -40,12 +40,12 @@ A senha do certificado é pedida no terminal na primeira vez e depois fica guard
 | Comando | O que faz |
 |---|---|
 | `init` | Cria ou atualiza o banco e a pasta de dados. |
-| `company add`, `update`, `list` | Cadastra, altera e lista empresas. `update --sync-start-date` troca a data inicial da NFS-e antes da primeira sincronização ou depois de um `reset`. |
+| `company add`, `update`, `list` | Cadastra, altera e lista empresas. `update --sync-start-date` troca a data inicial da NFS-e antes da primeira sincronização ou depois de um `nfse reset`. |
 | `company assign-credential --cnpj <cnpj> --credential-id <id>` | Liga a empresa a um certificado já cadastrado. O ID sai em `credential list`. |
 | `credential add`, `list`, `update-path` | Cadastra certificados e atualiza o caminho do arquivo. |
-| `pull`, `status`, `list` | Sincroniza, mostra a situação e lista as NFS-e. |
-| `reset` | Recomeça a sincronização da NFS-e desde o NSU 0, sem apagar documentos, e libera a troca da data inicial. |
-| `export xlsx`, `csv`, `zip`, `xml`, `danfse`, `danfse-zip` | Exporta as NFS-e. Nos formatos em lote, `--chave` (pode repetir) limita às notas informadas. |
+| `nfse pull`, `status`, `list` | Sincroniza, mostra a situação e lista as NFS-e. |
+| `nfse reset` | Recomeça a sincronização da NFS-e desde o NSU 0, sem apagar documentos, e libera a troca da data inicial. |
+| `nfse export xlsx`, `csv`, `zip`, `xml`, `danfse`, `danfse-zip` | Exporta as NFS-e. Nos formatos em lote, `--chave` (pode repetir) limita às notas informadas. |
 | `nfe pull`, `status`, `list`, `pendentes` | Sincroniza e lista as NF-e e as manifestações pendentes. |
 | `nfe ciencia`, `manifestar` | Registra a Manifestação do Destinatário. |
 | `nfe export zip`, `xml`, `csv`, `xlsx`, `danfe-zip`, `danfe` | Exporta as NF-e em XML, planilha ou DANFE (PDF). O DANFE não sai para resumos. |
@@ -59,6 +59,8 @@ A senha do certificado é pedida no terminal na primeira vez e depois fica guard
 | `nfe reset`, `cte reset` | Apaga as notas da empresa e recomeça a sincronização. |
 | `cte desacordo` | Registra a prestação do serviço em desacordo de um CT-e em que a empresa é tomadora, com `--chave` e `--observacao` (15 a 255 caracteres). Mostra o prazo de 45 dias da autorização. |
 
+Até a versão 0.9.0, os comandos de NFS-e não tinham o `nfse` (`nanci pull`, `nanci export xlsx`). Os nomes antigos ainda funcionam, com um aviso, e saem numa próxima versão.
+
 {{< callout type="warning" >}}
 `nfe ciencia`, `nfe manifestar`, `cte desacordo`, os `reset` e o `recuperar-nsu --descartar` só simulam. Para executar, repita com `--confirmar`. Uma manifestação ou um desacordo enviado não pode ser cancelado pelo nanci.
 {{< /callout >}}
@@ -71,10 +73,10 @@ Para o Agendador de Tarefas do Windows:
 
 ```powershell
 $cnpj = "12345678000199"
-nanci pull --cnpj $cnpj
+nanci nfse pull --cnpj $cnpj
 nanci nfe pull --cnpj $cnpj
 nanci cte pull --cnpj $cnpj
-nanci export zip --cnpj $cnpj --incremental --out "D:\fiscal\nfse-$(Get-Date -Format yyyyMMdd).zip"
+nanci nfse export zip --cnpj $cnpj --incremental --out "D:\fiscal\nfse-$(Get-Date -Format yyyyMMdd).zip"
 ```
 
 Rodar de hora em hora é seguro: se a SEFAZ ainda não permitir nova consulta, o comando avisa e não envia nada. Os logs vão para o terminal; redirecione com `2>> nanci.log` se quiser guardá-los.

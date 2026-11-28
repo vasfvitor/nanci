@@ -23,7 +23,7 @@ func newResetCommand(env CommandEnv) *cobra.Command {
 		Short: "Reinicia a sincronização da NFS-e desde o NSU 0 (simulação sem --confirmar)",
 		Long: "Reinicia a sincronização da NFS-e da empresa desde o NSU 0, nos dois ambientes, e libera a troca " +
 			"da data inicial com `nanci company update`. Ao contrário de `nfe reset` e `cte reset`, nenhum " +
-			"documento é removido: o próximo `nanci pull` percorre a distribuição de novo, a partir da data " +
+			"documento é removido: o próximo `nanci nfse pull` percorre a distribuição de novo, a partir da data " +
 			"inicial da empresa. Um bloqueio do ADN em vigor continua valendo.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			application, cleanup, err := env.AppFactory(cmd.Context())
@@ -66,7 +66,7 @@ func newResetCommand(env CommandEnv) *cobra.Command {
 			_, _ = fmt.Fprintf(out, "NFS-e redefinida para: %s (%s), ambiente %s\n", status.CompanyName, cnpj.Format(status.CNPJ), status.Environment)
 			_, _ = fmt.Fprintf(out, "  Último NSU consultado antes da redefinição: %d\n", status.LastProcessedNSU)
 			_, _ = fmt.Fprintln(out, "  Os documentos já baixados ficam.")
-			_, _ = fmt.Fprintln(out, "\nO próximo `nanci pull` baixa a distribuição desde o NSU 0. A data inicial da empresa já pode ser alterada com `nanci company update`.")
+			_, _ = fmt.Fprintln(out, "\nO próximo `nanci nfse pull` baixa a distribuição desde o NSU 0. A data inicial da empresa já pode ser alterada com `nanci company update`.")
 			return nil
 		},
 	}

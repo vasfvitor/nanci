@@ -18,8 +18,10 @@ func NewRootCommand(env CommandEnv) *cobra.Command {
 	root := &cobra.Command{
 		Use:   "nanci",
 		Short: "CLI para sincronização de XMLs de NFS-e Nacional, NF-e e CT-e",
-		Long: `nanci (nfse-sync) sincroniza documentos fiscais da API ADN (NFS-e Nacional)
-usando certificado digital A1. Suporta extração de retenções e relatórios.
+		Long: `nanci (nfse-sync) sincroniza documentos fiscais usando certificado digital A1.
+
+Com "nanci nfse", baixa NFS-e da API ADN (NFS-e Nacional), com extração de
+retenções e relatórios.
 
 Com "nanci nfe", baixa NF-e (modelo 55) da distribuição DF-e da SEFAZ e
 registra a manifestação do destinatário.
@@ -49,11 +51,13 @@ distribuição DF-e da SEFAZ.`,
 	root.AddCommand(newCompanyCommand(env))
 	root.AddCommand(newCredentialCommand(env))
 	root.AddCommand(newCTeCommand(env))
-	root.AddCommand(newExportCommand(env))
-	root.AddCommand(newListCommand(env))
 	root.AddCommand(newNFeCommand(env))
-	root.AddCommand(newPullCommand(env))
-	root.AddCommand(newResetCommand(env))
-	root.AddCommand(newStatusCommand(env))
+	root.AddCommand(newNFSeCommand(env))
+	// The NFS-e commands lived at the top level before `nanci nfse`.
+	root.AddCommand(legacyNFSeCommand(env, newExportCommand(env)))
+	root.AddCommand(legacyNFSeCommand(env, newListCommand(env)))
+	root.AddCommand(legacyNFSeCommand(env, newPullCommand(env)))
+	root.AddCommand(legacyNFSeCommand(env, newResetCommand(env)))
+	root.AddCommand(legacyNFSeCommand(env, newStatusCommand(env)))
 	return root
 }

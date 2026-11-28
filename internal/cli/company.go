@@ -131,7 +131,7 @@ func newCompanyUpdateCmd(env CommandEnv) *cobra.Command {
 		Use:   "update",
 		Short: "Atualiza nome, ambiente, UF ou data inicial da NFS-e de uma empresa",
 		Long: "Atualiza os dados da empresa; as flags omitidas mantêm o valor atual. A política e a data inicial " +
-			"da NFS-e só mudam enquanto a sincronização da NFS-e não começou, ou depois de `nanci reset --confirmar`.",
+			"da NFS-e só mudam enquanto a sincronização da NFS-e não começou, ou depois de `nanci nfse reset --confirmar`.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			var environment dfe.Environment
 			if cmd.Flags().Changed("env") {
@@ -193,7 +193,7 @@ func newCompanyUpdateCmd(env CommandEnv) *cobra.Command {
 
 			if err := application.Companies.UpdateCompany(cmd.Context(), input); err != nil {
 				if errors.Is(err, company.ErrSyncStartPolicyLocked) {
-					return fmt.Errorf("erro ao atualizar empresa: %w; rode `nanci reset -c %s --confirmar` antes", err, current.CNPJ)
+					return fmt.Errorf("erro ao atualizar empresa: %w; rode `nanci nfse reset -c %s --confirmar` antes", err, current.CNPJ)
 				}
 				return fmt.Errorf("erro ao atualizar empresa: %w", err)
 			}
