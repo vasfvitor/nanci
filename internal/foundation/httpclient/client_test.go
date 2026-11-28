@@ -97,6 +97,25 @@ func TestDo_RetriesAndResendsBody(t *testing.T) {
 	}
 }
 
+func TestDo_StopsAfterMaxRetries(t *testing.T) {
+	var attempts atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		attempts.Add(1)
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer server.Close()
+
+	client := newTestClient(t, Config{Retry: RetryConfig{MaxRetries: 2, Initial: time.Millisecond, MaxDelay: 5 * time.Millisecond}})
+	_, err := client.Do(context.Background(), Request{Method: http.MethodGet, URL: server.URL})
+	var statusErr *StatusError
+	if !errors.As(err, &statusErr) || statusErr.StatusCode != http.StatusBadGateway {
+		t.Fatalf("Do error = %v, want a 502 StatusError", err)
+	}
+	if got := attempts.Load(); got != 3 {
+		t.Errorf("expected 3 attempts (1 + 2 retries), got %d", got)
+	}
+}
+
 func TestDo_NonRetryableStatusIsNotRetried(t *testing.T) {
 	var attempts atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

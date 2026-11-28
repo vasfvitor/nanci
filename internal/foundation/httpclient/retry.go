@@ -31,9 +31,10 @@ func newBackoff(cfg RetryConfig) retry.Backoff {
 }
 
 // waitForRetry sleeps until the next attempt. It returns statusErr when the
-// retry budget is spent and ctx.Err() when the context ends first.
-func waitForRetry(ctx context.Context, backoff retry.Backoff, statusErr *StatusError) error {
-	delay, stop := backoff.Next()
+// retry budget is spent and ctx.Err() when the context ends first. n is the
+// zero-based number of this retry.
+func waitForRetry(ctx context.Context, backoff retry.Backoff, n uint64, statusErr *StatusError) error {
+	delay, stop := backoff(n)
 	if stop {
 		return statusErr
 	}

@@ -155,7 +155,7 @@ func (c *Client) Do(ctx context.Context, req Request) (Response, error) {
 	logURL := c.redactURL(req.URL)
 
 	backoff := newBackoff(c.retry)
-	for {
+	for retry := uint64(0); ; retry++ {
 		resp, err := c.attempt(ctx, req, logURL, maxBytes)
 		if err == nil {
 			return resp, nil
@@ -163,7 +163,7 @@ func (c *Client) Do(ctx context.Context, req Request) (Response, error) {
 
 		var statusErr *StatusError
 		if errors.As(err, &statusErr) && statusErr.Retryable {
-			if retryErr := waitForRetry(ctx, backoff, statusErr); retryErr != nil {
+			if retryErr := waitForRetry(ctx, backoff, retry, statusErr); retryErr != nil {
 				return Response{}, retryErr
 			}
 			continue
