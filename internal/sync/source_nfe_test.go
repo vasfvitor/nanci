@@ -63,7 +63,14 @@ func (f *scriptedFetcher) answerNSU(service, cnpj string, cUFAutor int, nsu int6
 		f.onConsNSU(nsu)
 	}
 	if resp, ok := f.consNSU[nsu]; ok {
-		return resp, nil
+		// The real client answers only 137, 138 and 656 as a result and any
+		// other cStat as a *RejectionError (parseRetDistDFeInt).
+		switch resp.CStat {
+		case sefaz.CStatNenhumDocumento, sefaz.CStatDocumentoLocalizado, sefaz.CStatConsumoIndevido:
+			return resp, nil
+		default:
+			return sefaz.DistResult{}, &sefaz.RejectionError{CStat: resp.CStat, XMotivo: resp.XMotivo}
+		}
 	}
 	return sefaz.DistResult{CStat: sefaz.CStatNenhumDocumento}, nil
 }

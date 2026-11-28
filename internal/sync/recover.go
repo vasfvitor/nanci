@@ -272,6 +272,12 @@ func (m *Manager) recoverGaps(ctx context.Context, comp *company.Company, source
 func (m *Manager) recoverOne(ctx context.Context, comp *company.Company, fetcher nsuFetcher, state SourceState, gap NSUGap, nsu int64, result *RecoverNSUResult) (bool, error) {
 	source := fetcher.Kind()
 	resp, items, err := fetcher.FetchNSU(ctx, comp, nsu)
+	// The client returns every cStat but 137, 138 and 656 as a
+	// *RejectionError; for consNSU, 589 and 632 are answers about this NSU.
+	var rejection *sefaz.RejectionError
+	if errors.As(err, &rejection) && (rejection.CStat == sefaz.CStatNSUAcimaDoMaximo || rejection.CStat == sefaz.CStatForaDePrazo) {
+		resp, items, err = sefaz.DistResult{CStat: rejection.CStat, XMotivo: rejection.XMotivo}, nil, nil
+	}
 	if err != nil {
 		return false, fmt.Errorf("consultar NSU %d: %w", nsu, err)
 	}
