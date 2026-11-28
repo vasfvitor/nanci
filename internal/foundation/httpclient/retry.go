@@ -25,8 +25,9 @@ type RetryConfig struct {
 func newBackoff(cfg RetryConfig) retry.Backoff {
 	b := retry.NewExponential(cfg.Initial)
 	b = retry.WithMaxRetries(uint64(cfg.MaxRetries), b) // #nosec G115 -- max retries is a small non-negative config value.
-	b = retry.WithCappedDuration(cfg.MaxDelay, b)
 	b = retry.WithJitterPercent(20, b)
+	// The cap goes last, so the jitter cannot push a delay past MaxDelay.
+	b = retry.WithCappedDuration(cfg.MaxDelay, b)
 	return b
 }
 

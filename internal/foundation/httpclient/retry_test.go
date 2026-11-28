@@ -56,3 +56,25 @@ func Test_isRetryableStatus(t *testing.T) {
 		})
 	}
 }
+
+func Test_newBackoffStaysUnderMaxDelay(t *testing.T) {
+	cfg := RetryConfig{MaxRetries: 20, Initial: time.Second, MaxDelay: 30 * time.Second}
+	backoff := newBackoff(cfg)
+	// From the sixth retry the exponential delay is past the cap, so the
+	// jitter would push it over if it came after the cap. Repeat each
+	// retry because the jitter is random.
+	for n := uint64(0); n < 20; n++ {
+		for range 50 {
+			delay, stop := backoff(n)
+			if stop {
+				t.Fatalf("retry %d: stop, want a delay", n)
+			}
+			if delay > cfg.MaxDelay {
+				t.Fatalf("retry %d: delay %v, want at most %v", n, delay, cfg.MaxDelay)
+			}
+		}
+	}
+	if _, stop := backoff(20); !stop {
+		t.Error("retry 20: want stop after MaxRetries")
+	}
+}
