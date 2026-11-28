@@ -6,7 +6,7 @@ import (
 )
 
 // Log files on disk keep CNPJs in clear for local troubleshooting; they are
-// masked only when exported (see docs/specs/2026-06-20-diagnostics-and-secure-logging-design.md).
+// masked only when exported (see docs/ARCHITECTURE.md, "Logs do desktop").
 var (
 	formattedCNPJPattern = regexp.MustCompile(`\b[A-Za-z0-9]{2}\.[A-Za-z0-9]{3}\.[A-Za-z0-9]{3}/[A-Za-z0-9]{4}-[A-Za-z0-9]{2}\b`)
 	// NF-e or CT-e access key (same layout): UF(2) AAMM(4) CNPJ(14, alphanumeric allowed) and 24

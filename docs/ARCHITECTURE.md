@@ -16,6 +16,7 @@ O CLI (`cmd/nanci`, comandos em `internal/cli`) e o aplicativo (`internal/deskto
 - `internal/report`: só os escritores (CSV, XLSX, ZIP de XML e de PDF) são compartilhados; cada origem monta as próprias linhas e entradas.
 - `internal/foundation/httpclient`: cliente HTTP mTLS neutro de `internal/adn` e `internal/sefaz` (TLS, retry, leitura limitada, log). Quem chama define cabeçalhos, payload, o significado de cada status e como mascarar identificadores antes do log.
 - `internal/foundation/redact`: `internal/sefaz` e `internal/adn` mascaram CNPJ, CPF, chaves e nomes nos corpos que vão para o log e para as mensagens de erro; `internal/adn` também nas URLs. Nas respostas JSON do ADN a máscara não alcança o XML, que vem em base64 com gzip (`ArquivoXml`).
+- Logs do desktop: o arquivo em disco guarda os CNPJs em claro, para o diagnóstico local. O "Exportar logs" (`ExportLogs` em `internal/desktop/app_runtime.go`) grava um ZIP com os logs mascarados por `internal/desktop/logsanitize.go` (CNPJ solto, o CNPJ da chave da NF-e e do CT-e e a inscrição federal da chave da NFS-e, todos como `XX.***.***/****-XX`) e um `diagnostico.txt` com a versão, o sistema e o WebView2.
 - `internal/foundation/xmlwalk`: leitura de XML em fluxo por caminho, para os parsers da NF-e e do CT-e casarem campos por sufixo.
 - `third_party/gonfe`: licença do [gonfe](https://github.com/mschunke/gonfe) (MIT), do qual partes de `internal/sefaz` foram adaptadas.
 
