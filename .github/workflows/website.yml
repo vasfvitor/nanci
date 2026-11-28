@@ -3,9 +3,13 @@ name: Website
 on:
   push:
     branches: [main]
+    # docs/ and the root files are here because the site links them on
+    # GitHub: the commit that moves one fails its own link check.
     paths:
       - "website/**"
-      - "docs/screenshots/**"
+      - "docs/**"
+      - "*.md"
+      - "LICENSE"
   workflow_dispatch:
 
 permissions:

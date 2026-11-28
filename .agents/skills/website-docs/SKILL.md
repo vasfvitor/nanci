@@ -62,7 +62,7 @@ The site at https://nanci.abelhaninja.de/ is the user documentation. Technical d
   bash website/scripts/copy-screenshots.sh
   hugo --source website --destination "$TMP/site"   # or: hugo server --source website  -> http://localhost:1313/
   ```
-- Link check on the build: `python3 website/scripts/check-links.py "$TMP/site"` prints one line per broken link and exits 1 (the website workflow runs it after `hugo --minify` and does not deploy on a failure). It checks internal pages and anchors in the HTML, `](../` left in the Markdown copies, the `/docs/` links of the copies and `llms*.txt`, and that every `github.com/<repo>/blob|tree/main/...` link names a file of the checkout, so moving or deleting a file in `docs/` that the site links breaks the next site build.
+- Link check on the build: `python3 website/scripts/check-links.py "$TMP/site"` (Python 3.11+; on Windows run `python`, since `python3` may be the Microsoft Store alias) prints one line per broken link and exits 1. It checks internal pages and anchors in the HTML, `](../` left in the Markdown copies, the `/docs/` links of the copies and `llms*.txt`, and that every `github.com/<repo>/blob|tree/main/...` link names a path git tracks, with the same case. The website workflow runs it after `hugo --minify`, does not deploy on a failure, and also runs on changes to `docs/**`, the root `*.md` and `LICENSE`, so moving a file the site links fails that commit.
 
 ## Checklist
 
