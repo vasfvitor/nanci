@@ -41,6 +41,9 @@ jobs:
         working-directory: website
         run: hugo --minify --baseURL "https://nanci.abelhaninja.de/"
 
+      - name: Check links
+        run: python3 website/scripts/check-links.py website/public
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:

@@ -63,18 +63,7 @@ The site at https://nanci.abelhaninja.de/ is the user documentation. Technical d
   bash website/scripts/copy-screenshots.sh
   hugo --source website --destination "$TMP/site"   # or: hugo server --source website  -> http://localhost:1313/
   ```
-- Link check on the build (what #14 needed; both must print nothing):
-  ```bash
-  S="$TMP/site"
-  grep -l '](\.\./' "$S"/docs/*.md
-  grep -oh '](/docs/[^)]*)' "$S"/docs/*.md | sort -u | sed 's#](/##; s#)$##' |
-    while IFS='#' read -r p a; do
-      [ -f "$S/${p}index.html" ] || echo "missing page $p"
-      [ -z "$a" ] || grep -Eq "id=\"?$a\"?[ >]" "$S/${p}index.html" || echo "missing anchor $p#$a"
-    done
-  # --minify drops the quotes around ids, hence the optional quotes. llms-full.txt
-  # carries absolute https:// links; check it with the same loop after stripping the baseURL.
-  ```
+- Link check on the build: `python3 website/scripts/check-links.py "$TMP/site"` prints one line per broken link and exits 1 (the website workflow runs it after `hugo --minify` and does not deploy on a failure). It checks internal pages and anchors in the HTML, `](../` left in the Markdown copies, the `/docs/` links of the copies and `llms*.txt`, and that every `github.com/<repo>/blob|tree/main/...` link names a file of the checkout, so moving or deleting a file in `docs/` that the site links breaks the next site build.
 
 ## Checklist
 
