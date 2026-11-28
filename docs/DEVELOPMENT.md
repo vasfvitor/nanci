@@ -114,7 +114,7 @@ Para testar uma atualização sem release: dois builds `-tags production` com `-
 
 O módulo Go (`internal/desktop/go.mod`), o `@wailsio/runtime` (versão exata em `package.json`), o `wails3` (`go install ...@vX.Y.Z`, nunca `@latest`) e o `WAILS_VERSION` de `ci.yml` e `release.yml` mudam juntos. O `pnpm-workspace.yaml` exige 7 dias de publicação (`minimumReleaseAge: 10080`): escolha uma versão publicada há mais de 7 dias ou abra em `minimumReleaseAgeExclude` uma exceção `@wailsio/runtime@X.Y.Z`, com data para remover ([pnpm](https://pnpm.io/settings/dependency-resolution#minimumreleaseageexclude), conferido em 29/10/2026).
 
-Os testes não cobrem a janela. Depois de atualizar, confira na mão: fechar durante uma sincronização (X, Ctrl+Q, Alt+F4), tema fixo contra o tema do Windows, cancelar um diálogo de arquivo, abrir uma segunda instância, redimensionar pelas laterais e usar o Snap.
+Os testes não cobrem a janela. Depois de atualizar, confira na mão: fechar durante uma sincronização (X, Ctrl+Q, Alt+F4), tema fixo contra o tema do Windows, escolher e cancelar os diálogos de arquivo (certificado, XMLs para importar, salvar exportação, Exportar logs), abrir as pastas de dados e de logs em Configurações e o "mostrar na pasta" de uma exportação, abrir uma segunda instância, redimensionar pelas laterais e usar o Snap.
 
 ## Problemas comuns do desktop
 
