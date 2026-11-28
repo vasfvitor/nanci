@@ -207,6 +207,12 @@ jobs:
           # only the desktop exe. It refuses a database migrated by a newer
           # app, so the person downloads the CLI of the app's version again.
           echo "Building the CLI..."
+          # The .syso gives nanci.exe its icon and the version Explorer shows.
+          sed "s/0\.0\.0/$asset_version/g" ../../cmd/nanci/winres/info.json > "$RUNNER_TEMP/cli-info.json"
+          wails3 generate syso -arch amd64 -icon build/windows/icon.ico \
+            -manifest ../../cmd/nanci/winres/nanci.exe.manifest \
+            -info "$RUNNER_TEMP/cli-info.json" \
+            -out ../../cmd/nanci/rsrc_windows_amd64.syso
           GOARCH=amd64 go -C ../.. build -trimpath -ldflags "-s -w $buildinfo" -o internal/desktop/bin/nanci.exe ./cmd/nanci
           test -s bin/nanci.exe
           grep -q -a -F "$version" bin/nanci.exe
