@@ -7,10 +7,8 @@ Esforço: **[P]** menos de uma hora, **[M]** alguns dias, **[G]** semanas.
 ## Issues abertas
 
 - **#14** (links do site): rodar um verificador de links no HTML do Hugo e fechar ou corrigir. [P]
-- **#4** (fork do go-pkcs12): o fork tem os backports até a v0.7.4 do upstream, e o upstream segue sem BER indefinido (conferido em 17/10/2026), então o fork fica. Ele também carrega `DecodeChainBytes` (#10). [M]
 - **#15** (assinatura do instalador no Windows): depende de aprovação externa (SignPath); o passo no workflow é pequeno. [M]
 - **#12** (criptografia em repouso): `modernc.org/sqlite` não tem SEE/SQLCipher, e os blobs são arquivos simples. Estacionado (07/10/2026) até o driver mudar ou surgir um pedido concreto.
-- **#10** (senha na memória): a lista do que não dá para zerar está no `PENDENCIAS.md`.
 
 ## Distribuição
 
