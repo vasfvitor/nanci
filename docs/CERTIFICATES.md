@@ -18,6 +18,8 @@ A senha nunca vai para o SQLite. A ordem de busca (`internal/app/keyring.go`):
 
 O pedido de senha leva a finalidade ("Sincronização NF-e", "Assinatura: Ciência da Operação (12 notas)"), mostrada no diálogo do desktop. A senha é pedida uma vez por operação: na Ciência da Operação em lote, uma senha assina todos os lotes.
 
+Na memória, a senha circula como `[]byte` e é zerada depois do uso (`cert.ZeroBytes`, `pkcs12.DecodeChainBytes` do fork em `third_party/go-pkcs12`). Não dá para zerar a string passada ao `keyring.Set`, a variável `NANCI_CERT_PASSWORD`, a string JavaScript do diálogo do Wails nem as chaves derivadas dentro do fork do pkcs12 (issue #10, fechada com essa lista).
+
 ### `.env.local`
 
 `internal/foundation/envfile` carrega `.env.local` da pasta atual, da pasta do executável e da pasta de dados (`%LOCALAPPDATA%\nanci`, ou `os.UserConfigDir()/nanci` fora do Windows), nessa ordem. Variáveis já definidas no processo prevalecem.
