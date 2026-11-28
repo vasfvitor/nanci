@@ -6,7 +6,6 @@ Esforço: **[P]** menos de uma hora, **[M]** alguns dias, **[G]** semanas.
 
 ## Issues abertas
 
-- **#14** (links do site): rodar um verificador de links no HTML do Hugo e fechar ou corrigir. [P]
 - **#15** (assinatura do instalador no Windows): depende de aprovação externa (SignPath); o passo no workflow é pequeno. [M]
 - **#12** (criptografia em repouso): `modernc.org/sqlite` não tem SEE/SQLCipher, e os blobs são arquivos simples. Estacionado (07/10/2026) até o driver mudar ou surgir um pedido concreto.
 
