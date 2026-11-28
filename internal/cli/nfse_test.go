@@ -49,6 +49,7 @@ func TestNFSe_LegacyNameWithJSON(t *testing.T) {
 
 			var record struct {
 				Level       string `json:"level"`
+				Msg         string `json:"msg"`
 				Command     string `json:"command"`
 				Replacement string `json:"replacement"`
 			}
@@ -57,6 +58,10 @@ func TestNFSe_LegacyNameWithJSON(t *testing.T) {
 			}
 			if record.Level != "WARN" || record.Command != "nanci "+args[0] || record.Replacement != "nanci nfse "+args[0] {
 				t.Errorf("warning = %+v", record)
+			}
+			// msg is for a person reading the log: it names the new command.
+			if !strings.Contains(record.Msg, `"nanci nfse `+args[0]+`"`) {
+				t.Errorf("msg = %q, want it to name the new command", record.Msg)
 			}
 		})
 	}

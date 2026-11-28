@@ -27,6 +27,9 @@ func newNFSeCommand(env CommandEnv) *cobra.Command {
 // name (`nanci pull` for `nanci nfse pull`), hidden from the help, with a
 // warning on stderr. Cobra's Deprecated field is not used: it prints in
 // English to the root's out writer, which is stdout and would break --json.
+//
+// Cobra runs only the nearest PersistentPreRun, so a hook added to the root
+// later would not run for these commands: call it from here too.
 func legacyNFSeCommand(env CommandEnv, cmd *cobra.Command) *cobra.Command {
 	cmd.Hidden = true
 	cmd.PersistentPreRun = func(c *cobra.Command, args []string) {
@@ -39,10 +42,11 @@ func legacyNFSeCommand(env CommandEnv, cmd *cobra.Command) *cobra.Command {
 // or a WARN log record with --json, so stderr stays JSON Lines.
 func warnLegacyNFSeCommand(env CommandEnv, w io.Writer, name string) {
 	replacement := "nanci nfse " + name
+	msg := fmt.Sprintf("\"nanci %s\" agora é \"%s\"; o nome antigo sai numa próxima versão", name, replacement)
 	if env.jsonOutput() {
-		slog.New(slog.NewJSONHandler(w, nil)).Warn("nome antigo, que sai numa próxima versão; use o de replacement",
+		slog.New(slog.NewJSONHandler(w, nil)).Warn(msg,
 			slog.String("command", "nanci "+name), slog.String("replacement", replacement))
 		return
 	}
-	_, _ = fmt.Fprintf(w, "Aviso: \"nanci %s\" agora é \"%s\"; o nome antigo sai numa próxima versão.\n", name, replacement)
+	_, _ = fmt.Fprintf(w, "Aviso: %s.\n", msg)
 }
