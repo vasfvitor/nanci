@@ -33,6 +33,8 @@ from urllib.parse import unquote, urlsplit
 
 REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MD_LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
+# Fenced blocks (``` or ~~~, maybe indented in a list) and inline code spans.
+MD_CODE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[ \t]*$|`[^`\n]*`", re.M | re.S)
 
 
 def site_settings():
@@ -56,8 +58,9 @@ def tracked_paths():
 
 class PageParser(HTMLParser):
     """Collects the ids and the href/src values of the tags of one page.
-    Text inside <script>, <pre> and <code> is data, not tags, so it adds
-    nothing."""
+    The parser reads <script> and <style> content as raw text, so code
+    there adds nothing. Code blocks hold no tags because Hugo escapes them;
+    raw HTML put in a <pre> through goldmark's unsafe mode would count."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -144,7 +147,7 @@ class Checker:
                         self.check_url(src, page_dir, url)
                 elif name.endswith(".md") or (name.startswith("llms") and name.endswith(".txt")):
                     with open(f, encoding="utf-8") as fh:
-                        text = fh.read()
+                        text = MD_CODE_RE.sub("", fh.read())  # an example in code is not a link
                     if "](../" in text:
                         self.problems.append(f"{src}: relative ](../ link in a Markdown copy")
                     for url in MD_LINK_RE.findall(text):
