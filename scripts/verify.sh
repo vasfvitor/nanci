@@ -92,7 +92,7 @@ step "frontend: lint" frontend lint:check
 step "frontend: testes" frontend test:unit
 # The build writes frontend/dist, which the desktop Go module embeds.
 step "frontend: build" frontend build
-step "go test" go test ./... ./internal/desktop/...
+step "go test" go test ./... ./internal/desktop/... ./third_party/go-pkcs12/...
 step "golangci-lint" lint
 step "go.mod arrumado" tidy
 step "bindings do Wails" bindings

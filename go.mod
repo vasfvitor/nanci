@@ -15,7 +15,7 @@ require (
 	github.com/zalando/go-keyring v0.2.8
 	golang.org/x/term v0.48.0
 	modernc.org/sqlite v1.63.0
-	software.sslmate.com/src/go-pkcs12 v0.7.1
+	software.sslmate.com/src/go-pkcs12 v0.7.4
 )
 
 require (

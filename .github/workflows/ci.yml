@@ -78,6 +78,10 @@ jobs:
           CGO_ENABLED: '1'
         run: go test ./internal/desktop/...
 
+      # ./... does not enter the nested module; go.work makes it reachable.
+      - name: Test go-pkcs12 fork
+        run: go test ./third_party/go-pkcs12/...
+
       - name: Lint root module
         uses: golangci/golangci-lint-action@v9
         with:
@@ -155,6 +159,9 @@ jobs:
 
       - name: Test desktop module
         run: go test ./internal/desktop/...
+
+      - name: Test go-pkcs12 fork
+        run: go test ./third_party/go-pkcs12/...
 
       # The root module has no Windows-only files; the Linux job lints it.
       - name: Lint desktop module

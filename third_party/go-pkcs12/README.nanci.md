@@ -39,6 +39,16 @@ Go's DER-only `encoding/asn1` decoder. Checked again on 2026-10-17 against
 v0.7.4: it still fails with "indefinite length found (not DER)" on the mock
 certificate with BER inside the authenticated content, which this fork decodes.
 
+Upstream is DER-only on purpose: its package comment says so because
+`encoding/asn1` only supports DER, and the maintainer closed the BER requests
+(https://github.com/SSLMate/go-pkcs12/issues/13, /issues/25, /issues/27) with
+that answer. On 2026-11-28 upstream `master` was still the v0.7.4 tag commit
+`0bb5b30` (`git ls-remote https://github.com/SSLMate/go-pkcs12`), so the fork
+stays (nanci issue #4). `TestDecodeChain_InnerBERAuthenticatedSafe` pins the
+case only the fork handles. Watch https://github.com/SSLMate/go-pkcs12/pull/81
+(a cap on the KDF iteration count, issue #80, open on 2026-11-28): port it
+when it lands.
+
 The local change normalizes supported BER forms immediately before each ASN.1
 unmarshal. The original authenticated payload remains unchanged until
 `verifyMac` validates it. MAC failures are never ignored, and `MacData` is
