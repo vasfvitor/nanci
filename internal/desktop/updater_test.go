@@ -21,6 +21,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/updater"
 
@@ -561,5 +562,43 @@ func TestUpdaterCheckWithoutConnection(t *testing.T) {
 	_, err = engine.Check(context.Background())
 	if !isConnectionError(err) {
 		t.Fatalf("Check = %v, want a connection error", err)
+	}
+}
+
+// TestUpdateHTTPClientHasNoOverallTimeout pins that reading the exe has no
+// overall limit: http.Client.Timeout covers the body, so a 30s one fails
+// the download on a slow connection.
+func TestUpdateHTTPClientHasNoOverallTimeout(t *testing.T) {
+	client := updateHTTPClient()
+	transport, ok := client.Transport.(*http.Transport)
+	if client.Timeout != 0 || !ok || transport.ResponseHeaderTimeout != updateHeaderTimeout {
+		t.Errorf("client = Timeout %v, transport %T; want no overall timeout and the header timeout", client.Timeout, client.Transport)
+	}
+}
+
+// TestSetupUpdaterUsesItsHTTPClient checks the endpoint provider gets
+// updateHTTPClient: with a 50ms header timeout a manifest that takes 500ms
+// fails, where the Wails default client would wait for it.
+func TestSetupUpdaterUsesItsHTTPClient(t *testing.T) {
+	saved := updateHeaderTimeout
+	updateHeaderTimeout = 50 * time.Millisecond
+	t.Cleanup(func() { updateHeaderTimeout = saved })
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-time.After(500 * time.Millisecond):
+		case <-r.Context().Done():
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	t.Cleanup(srv.Close)
+
+	_, _, key := testKey(t)
+	engine, err := setupUpdater(updater.New(nopHost{}), "1.0.0", key, srv.URL+"/nanci-update.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := engine.Check(context.Background()); !isConnectionError(err) {
+		t.Fatalf("Check = %v, want the header timeout as a connection error", err)
 	}
 }

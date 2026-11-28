@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/updater"
 	"github.com/wailsapp/wails/v3/pkg/updater/providers/endpoint"
@@ -117,6 +119,24 @@ func updatableVersion(version string) (string, bool) {
 	return v, releaseVersion.MatchString(v)
 }
 
+// updateHeaderTimeout bounds the wait for the response headers of the
+// manifest and of the download.
+var updateHeaderTimeout = 30 * time.Second
+
+// updateCheckTimeout bounds CheckForUpdate as a whole.
+const updateCheckTimeout = 30 * time.Second
+
+// updateHTTPClient is the client of the manifest and the download. It sets
+// no http.Client.Timeout: that limit covers reading the body too, and the
+// one endpoint.New uses without a client (30s, endpoint.go:84) fails the
+// ~25 MB exe below about 6.7 Mbit/s. Connecting and the TLS handshake keep
+// the default transport's limits; the download stops with the call context.
+func updateHTTPClient() *http.Client {
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.ResponseHeaderTimeout = updateHeaderTimeout
+	return &http.Client{Transport: transport}
+}
+
 // setupUpdater configures the Wails updater for a release build that has a
 // public key, and returns errUpdatesDisabled for any other build. No update
 // window is configured: Check and DownloadAndInstall open none, and the
@@ -130,7 +150,7 @@ func setupUpdater(u *updater.Updater, version, publicKey, manifestURL string) (u
 	if err != nil || len(key) != ed25519.PublicKeySize {
 		return nil, fmt.Errorf("chave pública de atualização inválida: esperada base64 de %d bytes", ed25519.PublicKeySize)
 	}
-	provider, err := endpoint.New(endpoint.Config{URL: manifestURL})
+	provider, err := endpoint.New(endpoint.Config{URL: manifestURL, HTTPClient: updateHTTPClient()})
 	if err != nil {
 		return nil, err
 	}
@@ -153,6 +173,8 @@ func (a *App) CheckForUpdate(ctx context.Context) (desktopapi.UpdateInfo, error)
 	if a.updates == nil {
 		return info, nil
 	}
+	ctx, cancel := context.WithTimeout(ctx, updateCheckTimeout)
+	defer cancel()
 	release, err := a.updates.Check(ctx)
 	if isConnectionError(err) {
 		logWarn(a.log, "procurar atualização: sem conexão", err)
