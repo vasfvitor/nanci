@@ -70,11 +70,23 @@ type AssignCredentialInput struct {
 	CredentialID string
 }
 
+// sourceReserver holds a company's sync source against a pull, in this
+// process and in others (sync.Manager.ReserveSource). The release func ends
+// the hold.
+type sourceReserver interface {
+	ReserveSource(ctx context.Context, companyID dfe.CompanyID, source syncstate.SyncSource) (func(), error)
+}
+
 // Manager owns the company use cases.
 type Manager struct {
 	store       storeInterface
 	credentials credentialProvider
 	syncs       syncProvider
+
+	// Sources keeps an NFS-e pull from starting while UpdateCompany changes
+	// the start policy, and refuses the change while one runs. app.New sets
+	// it; nil skips the hold, for tests of this package.
+	Sources sourceReserver
 }
 
 func NewManager(s storeInterface, creds credentialProvider, syncs syncProvider) *Manager {
@@ -239,6 +251,16 @@ func (m *Manager) UpdateCompany(ctx context.Context, input UpdateCompanyInput) e
 	}
 
 	if input.SyncStartPolicy != company.SyncStartPolicy || !sameDate(input.SyncStartDate, company.SyncStartDate) {
+		// A pull that already read the old policy has not created its cursor
+		// yet while it waits for the password, so the cursor alone does not
+		// show it: hold the NFS-e source through the check and the write.
+		if m.Sources != nil {
+			release, err := m.Sources.ReserveSource(ctx, company.ID, syncstate.SyncSourceNFSe)
+			if err != nil {
+				return err
+			}
+			defer release()
+		}
 		locked, err := m.startPolicyLocked(ctx, company.ID)
 		if err != nil {
 			return err

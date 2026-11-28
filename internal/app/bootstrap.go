@@ -111,8 +111,11 @@ func New(deps Dependencies) (*App, error) {
 		Holder:          deps.Holder,
 	}
 
+	companies := company.NewManager(deps.CompanyStore, deps.CredentialStore, deps.SyncRepo)
+	companies.Sources = syncManager
+
 	return &App{
-		Companies:   company.NewManager(deps.CompanyStore, deps.CredentialStore, deps.SyncRepo),
+		Companies:   companies,
 		Credentials: credential.NewManager(deps.CredentialStore),
 		Documents:   NewDocumentService(deps),
 		Exports:     NewExportService(deps),

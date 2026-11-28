@@ -172,6 +172,12 @@ func (m *Manager) Pull(ctx context.Context, input PullInput) (PullResult, error)
 		return PullResult{}, err
 	}
 	defer release()
+	// UpdateCompany changes the start policy only while holding the NFS-e
+	// source, so the company read before the hold may be stale: read again.
+	company, err = m.CompanyProvider.CompanyByCNPJ(ctx, cleanedCNPJ)
+	if err != nil {
+		return PullResult{}, err
+	}
 
 	loaded, err := m.Certificates.LoadForCompany(ctx, company, "Sincronização "+sourceLabel(source))
 	if err != nil {

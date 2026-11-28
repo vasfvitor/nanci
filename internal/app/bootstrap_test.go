@@ -84,6 +84,9 @@ func TestNewWiresServices(t *testing.T) {
 	if application.SyncManager == nil || application.SyncManager.CompanyProvider != deps.CompanyStore || application.SyncManager.XMLStore != deps.XMLStore {
 		t.Errorf("sync manager not wired to the given stores: %+v", application.SyncManager)
 	}
+	if application.Companies.Sources != application.SyncManager {
+		t.Error("company manager does not hold the NFS-e source through the sync manager")
+	}
 	if application.Query.CredentialStore != deps.CredentialStore || application.Query.Certificates.Passwords != deps.CredentialProvider {
 		t.Errorf("query service not wired to the given credentials: %+v", application.Query)
 	}
