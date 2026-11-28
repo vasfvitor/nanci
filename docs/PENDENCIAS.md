@@ -14,6 +14,11 @@ Itens ainda sem plano, em ordem aproximada de valor. Ao resolver um item, remova
 
 ## Código
 
+- **Achados da caça a bugs (28/11/2026), sem correção:**
+  - A data inicial da NFS-e pode mudar durante uma sincronização: `startPolicyLocked` (`internal/company/manager.go`) só olha se o cursor existe, e um pull que espera a senha ainda não o criou. O pull roda com a data antiga e as notas do intervalo somem sem aviso. Correção: segurar a reserva da origem NFS-e (`ReserveSource`) ao conferir e gravar a data, e devolver "sincronização em andamento".
+  - O `nanci-update.json` não é assinado: a assinatura Ed25519 cobre só o exe (`pkg/updater/verify.go:80` do Wails v3.1.0). Quem publicar um arquivo na release sem a chave pode anunciar um exe antigo e legítimo como versão nova. Decidir se vale assinar o manifesto no `release.yml` e conferir no app, e abrir issue no Wails.
+  - O desktop fecha sem perguntar durante o envio de uma ciência, manifestação ou desacordo (`beforeClose` só conta as sincronizações) e corta um envio sem resposta, que fica registrado como não enviado. Perguntar exige mudar o tipo do evento `app:before-close` (bindings, mocks e `useCloseGuard`).
+  - `RecoveryLimits.ReadyAt` (`internal/sync/recover.go`) sai cedo depois de uma hora com 19 ou 20 consultas: ignora a reserva de 2 e soma uma hora à consulta mais antiga, não à que libera a cota. Só exibição.
 - **Não fazer (decidido em 20/11/2026):** normalizar os bytes de um documento recebido de novo. Bytes diferentes do mesmo documento (BOM, formatação) trocam o `raw_hash`, deixam o blob antigo órfão e reabrem o incremental de exportação; o custo é uma reexportação, e só tirar o BOM seria barato, sem cobrir a formatação.
 - **Achados da UX do desktop (17/10/2026), sem correção:** `@vue/test-utils` fica em 2.4.11: a 2.5.1 puxa `nopt` 10 que exige Node 22.22+/24.15+ (`.npmrc` tem `engine-strict`).
 - **Achados sem correção (07/10/2026):** `desktopapi.PullResult` não expõe `MaxNSU`, `CompletasSaved`, `ResumosSaved`, `NextAllowedAt`. Os nomes do `syncstate` repetem o prefixo `Sync` (`syncstate.SyncSource`); tirar custa outra varredura de ~500 referências, só vale se o pacote for mexido de novo.
