@@ -118,8 +118,10 @@ func (g *closeGuard) waitIdle(limit time.Duration) {
 // by chave) and returns the context to pass to the core (callContext). end
 // cancels that context and releases the guard; defer it. The methods without
 // a context parameter pass a.ctx. Event submissions to SEFAZ (ciência,
-// manifestação) and the resets take a.ctx on purpose: cancelling one midway
-// could leave the event recorded at SEFAZ but not in the database.
+// manifestação, desacordo) and the resets take a.ctx, so only shutdown
+// cancels them. The core records a SEFAZ answer even after that cancel, and
+// ServiceShutdown waits for tracked operations before closing the database;
+// a send still in flight at shutdown is cut and recorded as not sent.
 func (a *App) begin(ctx context.Context, pull bool) (_ context.Context, end func(), err error) {
 	if err := a.ready(); err != nil {
 		return nil, nil, err

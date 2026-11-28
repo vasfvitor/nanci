@@ -112,6 +112,9 @@ func (s *CTeService) RegisterDesacordo(ctx context.Context, in CTeDesacordoInput
 	}
 
 	result, sendErr := client.EnviarEventoDesacordo(ctx, signer, evento)
+	// Past this point SEFAZ may hold the event: a cancel must not lose its
+	// record, which is what refuses a second send.
+	ctx = context.WithoutCancel(ctx)
 	if sendErr != nil {
 		record.Status = cte.DesacordoStatusErro
 		record.XMotivo = sendErr.Error()

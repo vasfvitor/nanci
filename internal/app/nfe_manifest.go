@@ -422,6 +422,9 @@ func (s *NFeService) newSender(ctx context.Context, comp *company.Company, purpo
 func (e *eventSender) send(ctx context.Context, eventos []sefaz.Evento) ([]NFeEventOutcome, error) {
 	idLote := sefaz.NewIDLote(e.service.now())
 	lote, sendErr := e.client.EnviarEventos(ctx, e.signer, idLote, eventos)
+	// Past this point SEFAZ may hold the eventos: a cancel must not lose
+	// their record. The next lote still sees the cancel through the caller.
+	ctx = context.WithoutCancel(ctx)
 	if sendErr != nil {
 		records := make([]nfe.ManifestacaoRecord, 0, len(eventos))
 		for _, ev := range eventos {

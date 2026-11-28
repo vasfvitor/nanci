@@ -195,6 +195,29 @@ func TestRegisterDesacordo_NoAnswer(t *testing.T) {
 	}
 }
 
+// TestRegisterDesacordo_CancelAfterTheAnswerStillRecords checks that a cancel
+// arriving once SEFAZ has registered the event (a Ctrl+C at that moment)
+// does not lose the record, which is what refuses a second send.
+func TestRegisterDesacordo_CancelAfterTheAnswerStillRecords(t *testing.T) {
+	env := newDesacordoEnv(t, "procte.xml")
+	fake := useFakeSEFAZ(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	fake.afterAnswer = cancel
+
+	outcome, err := env.app.CTe.RegisterDesacordo(ctx, env.desacordoInput(desacordoChave))
+	if err != nil || outcome.Status != cte.DesacordoStatusRegistrada {
+		t.Fatalf("RegisterDesacordo = %+v, %v; want registrada", outcome, err)
+	}
+	if got := env.desacordoStatuses(); len(got) != 1 || got[0] != cte.DesacordoStatusRegistrada {
+		t.Errorf("cte_desacordos = %v, want the registered send", got)
+	}
+	fake.afterAnswer = nil
+	if _, err := env.app.CTe.RegisterDesacordo(context.Background(), env.desacordoInput(desacordoChave)); err == nil || len(fake.desacordos) != 1 {
+		t.Errorf("second send: err = %v, sent %d; want refused before sending", err, len(fake.desacordos))
+	}
+}
+
 func TestRegisterDesacordo_BlockedAsksNoPassword(t *testing.T) {
 	env := newDesacordoEnv(t, "procte-toma4.xml")
 	fake := useFakeSEFAZ(t)

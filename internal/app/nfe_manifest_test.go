@@ -29,6 +29,10 @@ type fakeSEFAZ struct {
 	desacordos     []sefaz.EventoDesacordo
 	desacordoCStat int
 	desacordoErr   error
+
+	// afterAnswer runs once SEFAZ has answered, before the answer returns:
+	// a test cancels the context there, as a Ctrl+C at that moment would.
+	afterAnswer func()
 }
 
 func (f *fakeSEFAZ) CheckTLS(context.Context) error {
@@ -77,6 +81,9 @@ func (f *fakeSEFAZ) EnviarEventos(_ context.Context, signer *sefaz.Signer, idLot
 			RetEvento:    []byte(ret),
 		})
 	}
+	if f.afterAnswer != nil {
+		f.afterAnswer()
+	}
 	return result, nil
 }
 
@@ -105,6 +112,9 @@ func (f *fakeSEFAZ) EnviarEventoDesacordo(_ context.Context, signer *sefaz.Signe
 		`<xEvento>Prestacao do Servico em Desacordo</xEvento><nSeqEvento>%d</nSeqEvento>`+
 		`<dhRegEvento>%s</dhRegEvento><nProt>%s</nProt></infEvento></retEventoCTe>`,
 		cStat, cStat, e.ChaveAcesso, e.NSeqEvento, registeredAt.Format(time.RFC3339), protocolo)
+	if f.afterAnswer != nil {
+		f.afterAnswer()
+	}
 	return sefaz.EventoCTeResult{
 		CStat:        cStat,
 		XMotivo:      fmt.Sprintf("resposta %d", cStat),
@@ -269,6 +279,30 @@ func TestNFeRegisterCienciaSendsLotesOfTwenty(t *testing.T) {
 	}
 	if tpAmbs != 1 || withoutTpAmb != 0 {
 		t.Errorf("tp_amb: %d distinct values, %d rows not %s; want every row sent to produção", tpAmbs, withoutTpAmb, sefaz.TpAmbProducao)
+	}
+}
+
+// TestNFeRegisterCienciaCancelAfterTheAnswerStillRecords checks that a
+// cancel arriving once SEFAZ has answered a lote does not lose its record.
+func TestNFeRegisterCienciaCancelAfterTheAnswerStillRecords(t *testing.T) {
+	env := newNFeTestEnv(t)
+	chaves := env.seedResumos(3)
+	fake := useFakeSEFAZ(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	fake.afterAnswer = cancel
+
+	summary, err := env.app.NFe.RegisterCiencia(ctx, NFeCienciaInput{CNPJ: nfeTestCNPJ, AllResumos: true})
+	if err != nil || summary.Interrupted != "" {
+		t.Fatalf("RegisterCiencia: err = %v, interrupted = %q", err, summary.Interrupted)
+	}
+	if got := env.manifestacaoStatuses(); got[nfe.ManifestacaoStatusRegistrada] != 3 || len(got) != 1 {
+		t.Errorf("stored statuses = %v, want 3 registrada", got)
+	}
+	for _, chave := range chaves {
+		if got := env.manifestacao(chave); got != nfe.ManifestacaoCiencia {
+			t.Errorf("%s manifestacao = %s, want ciencia", chave, got)
+		}
 	}
 }
 
