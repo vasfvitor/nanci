@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	danfsev2 "github.com/wevertonj/go-danfse-v2"
 )
 
 // Fixtures under testdata/ come from github.com/wevertonj/go-danfse-v2
@@ -59,6 +61,61 @@ func TestRenderExtractsNFSeFromEnvelope(t *testing.T) {
 	wrapped = append(wrapped, []byte("</envelope>")...)
 
 	mustRender(t, New(), wrapped)
+}
+
+const (
+	firstDocumentos  = "<documentos><dtEmiDoc>2026-04-01</dtEmiDoc><vlrReeRepRes>100.00</vlrReeRepRes></documentos>"
+	secondDocumentos = "<documentos><dtEmiDoc>2026-04-02</dtEmiDoc><vlrReeRepRes>50.00</vlrReeRepRes></documentos>"
+)
+
+// repeatedDocumentos returns mock_danfse.xml with an IBSCBS group whose
+// gReeRepRes lists two documentos, which the layout allows (up to 1000). The
+// group is cut down to the elements the test needs.
+func repeatedDocumentos(t *testing.T) []byte {
+	t.Helper()
+	xmlData, err := os.ReadFile(filepath.Join("testdata", "mock_danfse.xml"))
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	group := "<IBSCBS><valores><gReeRepRes>" + firstDocumentos + secondDocumentos + "</gReeRepRes></valores></IBSCBS>"
+	closing := []byte("</infDPS>")
+	if !bytes.Contains(xmlData, closing) {
+		t.Fatal("fixture has no </infDPS>")
+	}
+	return bytes.Replace(xmlData, closing, append([]byte(group), closing...), 1)
+}
+
+// TestRenderAcceptsRepeatedDocumentos checks that a document with more than
+// one documentos in gReeRepRes still gets its DANFSe.
+func TestRenderAcceptsRepeatedDocumentos(t *testing.T) {
+	mustRender(t, New(), repeatedDocumentos(t))
+}
+
+// TestLibraryRefusesRepeatedDocumentos pins the reason keepFirstDocumentos
+// exists. When it fails, the library accepts the repetition: delete
+// keepFirstDocumentos and this test.
+func TestLibraryRefusesRepeatedDocumentos(t *testing.T) {
+	if _, err := danfsev2.NewDanfseRenderer().Render(repeatedDocumentos(t)); err == nil {
+		t.Fatal("go-danfse-v2 rendered a repeated documentos: keepFirstDocumentos is no longer needed")
+	}
+}
+
+func TestKeepFirstDocumentos(t *testing.T) {
+	got := keepFirstDocumentos(repeatedDocumentos(t))
+	if !bytes.Contains(got, []byte(firstDocumentos)) {
+		t.Error("first documentos was dropped")
+	}
+	if bytes.Contains(got, []byte(secondDocumentos)) {
+		t.Error("second documentos was kept")
+	}
+
+	single, err := os.ReadFile(filepath.Join("testdata", "mock_danfse.xml"))
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+	if !bytes.Equal(keepFirstDocumentos(single), single) {
+		t.Error("a document without gReeRepRes was changed")
+	}
 }
 
 func mustRender(t *testing.T, r interface {
