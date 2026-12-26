@@ -29,6 +29,8 @@ GET NFSe/{ChaveAcesso}/Eventos
 
 A NT SE/CGNFS-e 008/2026 desligou a API de geração de DANFSe do ADN (prazo final 03/08/2026). O Nanci não usa essa API: gera o DANFSe localmente a partir do XML, com a biblioteca `go-danfse-v2` (`internal/danfse`), então não foi afetado.
 
+Desde 26/12/2026 a biblioteca está na v1.0.0, que lê o leiaute v1.02 e recusa um elemento repetido fora da lista dela. O leiaute v1.01, ainda em produção, permite até 1000 `documentos` em `IBSCBS/valores/gReeRepRes`, grupo que o v1.02 não tem; por isso o adaptador entrega à biblioteca só o primeiro (`keepFirstDocumentos`, em `internal/danfse/godanfsev2/renderer.go`). O PDF não muda, porque a biblioteca não lê esse grupo. Fontes, e o que mais mudou na v1.0.0: `docs/pesquisa/2026-12-26-danfse-leiaute-v102.md`.
+
 ## Ambientes de Execução
 
 Produção (`https://adn.nfse.gov.br/contribuintes`) e Produção Restrita, o ambiente de testes (`https://adn.producaorestrita.nfse.gov.br/contribuintes`).
