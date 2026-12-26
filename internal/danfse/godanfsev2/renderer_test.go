@@ -69,7 +69,7 @@ const (
 )
 
 // repeatedDocumentos returns mock_danfse.xml with an IBSCBS group whose
-// gReeRepRes lists two documentos, which the layout allows (up to 1000). The
+// gReeRepRes lists two documentos, which the v1.01 layout allows (up to 1000). The
 // group is cut down to the elements the test needs.
 func repeatedDocumentos(t *testing.T) []byte {
 	t.Helper()

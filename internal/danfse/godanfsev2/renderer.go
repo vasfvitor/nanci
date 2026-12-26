@@ -33,11 +33,12 @@ func (a *adapter) Render(xmlData []byte) ([]byte, error) {
 }
 
 // keepFirstDocumentos drops every <documentos> of IBSCBS/valores/gReeRepRes
-// after the first. The NFS-e layout allows up to 1000 of them, but
-// go-danfse-v2 v1.0.0 refuses a repeated element it does not list as
-// repeatable and renders nothing. The library reads no field of this group,
-// so the PDF is the same. Delete this when the library accepts the
-// repetition: TestLibraryRefusesRepeatedDocumentos fails on that upgrade.
+// after the first. The v1.01 layout allows up to 1000 of them and v1.02 has
+// no such group. go-danfse-v2 v1.0.0 lists the repeatable elements of v1.02
+// and refuses any other repetition, so a v1.01 document with two documentos
+// renders nothing. The library reads no field of this group, so the PDF is
+// the same. Delete this when the library accepts the repetition:
+// TestLibraryRefusesRepeatedDocumentos fails on that upgrade.
 func keepFirstDocumentos(xmlData []byte) []byte {
 	return reeRepResRegex.ReplaceAllFunc(xmlData, func(group []byte) []byte {
 		first := true
