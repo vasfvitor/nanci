@@ -8,7 +8,7 @@ import (
 )
 
 // Fixtures under testdata/ come from github.com/wevertonj/go-danfse-v2
-// (BSD-3-Clause, v0.1.0). They are real-shaped NFS-e documents with the
+// (BSD-3-Clause, v1.0.0). They are real-shaped NFS-e documents with the
 // sped.fazenda.gov.br namespace, which the renderer requires.
 
 // TestRenderFixtures renders every fixture through the adapter and checks that

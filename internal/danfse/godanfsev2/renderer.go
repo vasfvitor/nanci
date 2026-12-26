@@ -11,7 +11,7 @@ import (
 var nfseRegex = regexp.MustCompile(`(?i)(<nfse[\s>][\s\S]*?</nfse>)`)
 
 type adapter struct {
-	inner danfse.Renderer
+	inner danfsev2.DanfseRenderer
 }
 
 // New returns a DANFSe renderer backed by github.com/wevertonj/go-danfse-v2.

@@ -2,7 +2,8 @@
 <!--
   Fixture da issue #2: todo campo de texto variável do DANFSe preenchido com
   conteúdo acima do que a coluna comporta (nomes, endereços, e-mails, municípios,
-  descrições, informações complementares e chave de acesso). Serve para verificar,
+  descrições e informações complementares). A chave de acesso é fictícia e tem o
+  formato oficial, porque fora dele o Render recusa a nota. Serve para verificar,
   via pdftotext -bbox, que nenhum texto invade a coluna vizinha ou a borda da
   página — o remédio prescrito pela NT 008/2026 v1.02, item 2.1, é truncar com
   reticências mantendo a fonte.
@@ -11,7 +12,7 @@
   preenchidos para que nenhuma linha do leiaute fique sem exercício.
 -->
 <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
-  <infNFSe Id="NFS3550308260488888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888">
+  <infNFSe Id="NFS3550308228BJSEBRKWX5Z540000000459123260470000A1B27">
     <xLocEmi>Vila Bela da Santíssima Trindade do Sul do Estado</xLocEmi>
     <xLocPrestacao>Vila Bela da Santíssima Trindade do Sul do Estado</xLocPrestacao>
     <nNFSe>459123</nNFSe>
